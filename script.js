@@ -2,19 +2,21 @@
 const hamburger = document.getElementById('hamburger');
 const navMenu = document.getElementById('navMenu');
 
-hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    navMenu.classList.toggle('active');
-});
-
-// Close mobile menu when clicking on a link
-const navLinks = document.querySelectorAll('.nav-link');
-navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        hamburger.classList.remove('active');
-        navMenu.classList.remove('active');
+if (hamburger && navMenu) {
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        navMenu.classList.toggle('active');
     });
-});
+
+    // Close mobile menu when clicking on a link
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navMenu.classList.remove('active');
+        });
+    });
+}
 
 // Smooth scrolling for navigation links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -39,10 +41,8 @@ window.addEventListener('scroll', () => {
     const currentScroll = window.pageYOffset;
 
     if (currentScroll > 100) {
-        navbar.style.background = 'rgba(15, 23, 42, 0.95)';
-        navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.3)';
+        navbar.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.1)';
     } else {
-        navbar.style.background = 'rgba(15, 23, 42, 0.8)';
         navbar.style.boxShadow = 'none';
     }
 
@@ -65,7 +65,7 @@ const observer = new IntersectionObserver((entries) => {
 }, observerOptions);
 
 // Add animation to elements
-const animateElements = document.querySelectorAll('.service-card, .solution-item, .feature-item');
+const animateElements = document.querySelectorAll('.solution-card, .process-step, .target-card, .team-member');
 animateElements.forEach(el => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(30px)';
@@ -76,27 +76,30 @@ animateElements.forEach(el => {
 // Form submission handler
 const contactForm = document.getElementById('contactForm');
 
-contactForm.addEventListener('submit', (e) => {
-    e.preventDefault();
+if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
 
-    // Get form values
-    const formData = {
-        name: document.getElementById('name').value,
-        email: document.getElementById('email').value,
-        company: document.getElementById('company').value,
-        service: document.getElementById('service').value,
-        message: document.getElementById('message').value
-    };
+        // Get form values
+        const formData = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            company: document.getElementById('company').value,
+            website: document.getElementById('website') ? document.getElementById('website').value : '',
+            propertyType: document.getElementById('property-type') ? document.getElementById('property-type').value : '',
+            message: document.getElementById('message').value
+        };
 
-    // In a real application, you would send this data to a backend
-    console.log('Form submitted:', formData);
+        // In a real application, you would send this data to a backend
+        console.log('Form submitted:', formData);
 
-    // Show success message
-    showNotification('Thank you! We\'ll get back to you soon.', 'success');
+        // Show success message
+        showNotification('Thank you! We\'ll get back to you within 24 hours to schedule your discovery call.', 'success');
 
-    // Reset form
-    contactForm.reset();
-});
+        // Reset form
+        contactForm.reset();
+    });
+}
 
 // Notification function
 function showNotification(message, type = 'success') {
@@ -108,14 +111,15 @@ function showNotification(message, type = 'success') {
         position: fixed;
         top: 100px;
         right: 20px;
-        background: ${type === 'success' ? '#10b981' : '#ef4444'};
-        color: white;
-        padding: 16px 24px;
+        background: ${type === 'success' ? '#00d4aa' : '#ff6b35'};
+        color: ${type === 'success' ? '#1a2332' : 'white'};
+        padding: 1rem 1.5rem;
         border-radius: 8px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
         z-index: 10000;
         animation: slideIn 0.3s ease;
         font-weight: 600;
+        max-width: 400px;
     `;
 
     document.body.appendChild(notification);
@@ -125,7 +129,7 @@ function showNotification(message, type = 'success') {
         setTimeout(() => {
             notification.remove();
         }, 300);
-    }, 3000);
+    }, 5000);
 }
 
 // Add animation keyframes
@@ -155,6 +159,62 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
+// Animate conversation demo in hero
+const conversationDemo = document.querySelector('.conversation-demo');
+if (conversationDemo) {
+    const chatBubbles = conversationDemo.querySelectorAll('.chat-bubble, .booking-confirmation');
+
+    // Initial setup
+    chatBubbles.forEach((bubble, index) => {
+        bubble.style.opacity = '0';
+        bubble.style.transform = 'translateY(20px)';
+    });
+
+    // Animate in sequence when scrolled into view
+    const demoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                chatBubbles.forEach((bubble, index) => {
+                    setTimeout(() => {
+                        bubble.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                        bubble.style.opacity = '1';
+                        bubble.style.transform = 'translateY(0)';
+                    }, index * 400);
+                });
+                demoObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+
+    demoObserver.observe(conversationDemo);
+}
+
+// Animate keyword bubbles
+const keywordBubbles = document.querySelectorAll('.keyword');
+if (keywordBubbles.length > 0) {
+    keywordBubbles.forEach((bubble, index) => {
+        bubble.style.animation = `fadeInBounce 0.5s ease ${index * 0.1}s both`;
+    });
+
+    const bubbleStyle = document.createElement('style');
+    bubbleStyle.textContent = `
+        @keyframes fadeInBounce {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            70% {
+                transform: scale(1.05);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    `;
+    document.head.appendChild(bubbleStyle);
+}
+
 // Add active state to nav links based on scroll position
 window.addEventListener('scroll', () => {
     const sections = document.querySelectorAll('section[id]');
@@ -166,85 +226,53 @@ window.addEventListener('scroll', () => {
         const sectionId = section.getAttribute('id');
 
         if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-            navLinks.forEach(link => {
+            document.querySelectorAll('.nav-link').forEach(link => {
                 link.classList.remove('active');
                 if (link.getAttribute('href') === `#${sectionId}`) {
-                    link.classList.add('active');
+                    link.style.color = '#00d4aa';
+                } else {
+                    link.style.color = '';
                 }
             });
         }
     });
 });
 
-// Parallax effect for hero section
-const hero = document.querySelector('.hero');
-window.addEventListener('scroll', () => {
-    const scrolled = window.pageYOffset;
-    if (hero) {
-        hero.style.transform = `translateY(${scrolled * 0.5}px)`;
-    }
-});
-
-// Add cursor effect on service cards
-const serviceCards = document.querySelectorAll('.service-card');
-serviceCards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        card.style.setProperty('--mouse-x', `${x}px`);
-        card.style.setProperty('--mouse-y', `${y}px`);
-    });
-});
-
-// Counter animation for stats
-function animateCounter(element, target, duration = 2000) {
-    let start = 0;
-    const increment = target / (duration / 16);
-
-    const timer = setInterval(() => {
-        start += increment;
-        if (start >= target) {
-            element.textContent = target;
-            clearInterval(timer);
-        } else {
-            element.textContent = Math.floor(start);
-        }
-    }, 16);
-}
-
-// Trigger counter animation when stats section is visible
-const stats = document.querySelectorAll('.stat h3');
+// Animate stats on scroll
+const stats = document.querySelectorAll('.stat-item h3, .metric h3');
 const statsObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
-            const text = entry.target.textContent;
-            const number = parseInt(text.replace(/\D/g, ''));
-            const suffix = text.replace(/[\d.]/g, '');
-
             entry.target.classList.add('animated');
 
-            let start = 0;
-            const duration = 2000;
-            const increment = number / (duration / 16);
+            const text = entry.target.textContent;
+            const hasNumber = /\d/.test(text);
 
-            const timer = setInterval(() => {
-                start += increment;
-                if (start >= number) {
-                    entry.target.textContent = number + suffix;
-                    clearInterval(timer);
-                } else {
-                    entry.target.textContent = Math.floor(start) + suffix;
+            if (hasNumber) {
+                // Animate numbers
+                const number = parseInt(text.replace(/\D/g, ''));
+                if (!isNaN(number) && number > 0) {
+                    const suffix = text.replace(/[\d.]/g, '');
+                    let current = 0;
+                    const increment = number / 30;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= number) {
+                            entry.target.textContent = number + suffix;
+                            clearInterval(timer);
+                        } else {
+                            entry.target.textContent = Math.floor(current) + suffix;
+                        }
+                    }, 50);
                 }
-            }, 16);
+            }
         }
     });
 }, { threshold: 0.5 });
 
 stats.forEach(stat => statsObserver.observe(stat));
 
-// Loading screen (optional)
+// Smooth page load
 window.addEventListener('load', () => {
     document.body.style.opacity = '0';
     setTimeout(() => {
@@ -253,5 +281,5 @@ window.addEventListener('load', () => {
     }, 100);
 });
 
-console.log('DDA Agency - Landing Page Loaded Successfully');
-console.log('Build powerful AI agents with DDA Agency');
+console.log('DDA - Digital Distribution Agency');
+console.log('Turn conversations into bookings with AI-powered MCP tools');
